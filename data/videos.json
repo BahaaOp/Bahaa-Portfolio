@@ -41,26 +41,7 @@
       "posterFallback": "assets/covers/Hrwk5XsLZ4k.jpg",
       "sources": null
     },
-    {
-      "id": "smart-clinical",
-      "youtubeId": "lPTam5MonfQ",
-      "platform": "YouTube Shorts",
-      "category": { "en": "UGC Commercial", "ar": "إعلان UGC" },
-      "title": { "en": "Smart Clinical — UGC Ad", "ar": "إعلان UGC لشركة Smart Clinical" },
-      "poster": "assets/covers/lPTam5MonfQ.webp",
-      "posterFallback": "assets/covers/lPTam5MonfQ.jpg",
-      "sources": null
-    },
-    {
-      "id": "ancient-rome-dentist",
-      "youtubeId": "rzlQqdgbp1Y",
-      "platform": "YouTube Shorts",
-      "category": { "en": "AI Short", "ar": "فيلم قصير بالذكاء الاصطناعي" },
-      "title": { "en": "A Dentist Clinic in Ancient Rome?", "ar": "عيادة أسنان في روما القديمة؟" },
-      "poster": "assets/covers/rzlQqdgbp1Y.webp",
-      "posterFallback": "assets/covers/rzlQqdgbp1Y.jpg",
-      "sources": null
-    },
+ 
     {
       "id": "fire-before-lighters",
       "youtubeId": "i6nIpDSwy48",
@@ -71,16 +52,7 @@
       "posterFallback": "assets/covers/i6nIpDSwy48.jpg",
       "sources": null
     },
-    {
-      "id": "become-a-chef",
-      "youtubeId": "AZyARv5g2HI",
-      "platform": "YouTube Shorts",
-      "category": { "en": "AI Short", "ar": "فيلم قصير بالذكاء الاصطناعي" },
-      "title": { "en": "What Does It Take to Become a Chef?", "ar": "ماذا يتطلّب أن تصبح طاهياً؟" },
-      "poster": "assets/covers/AZyARv5g2HI.webp",
-      "posterFallback": "assets/covers/AZyARv5g2HI.jpg",
-      "sources": null
-    },
+  
     {
       "id": "abu-al-abed",
       "youtubeId": "6iqDClh-ENw",
@@ -100,6 +72,27 @@
       "poster": "https://i.ytimg.com/vi/wJlEc76xnrE/oardefault.jpg",
       "posterFallback": "https://i.ytimg.com/vi/wJlEc76xnrE/oardefault.jpg",
       "sources": null
+    }
+    ,
+    {
+ "id": "porsche",
+  "youtubeId": "ZsSgzanxFQE",
+  "platform": "YouTube Shorts",
+  "category": { "en": "AI Commercial", "ar": "إعلان بالذكاء الاصطناعي" },
+  "title": { "en": "Porsche — Cinematic AI Commercial", "ar": "إعلان بورش السينمائي بالذكاء الاصطناعي" },
+  "poster": "https://i.ytimg.com/vi/ZsSgzanxFQE/oardefault.jpg",
+  "posterFallback": "https://i.ytimg.com/vi/ZsSgzanxFQE/hqdefault.jpg",
+  "sources": null
+    },
+    {
+  "id": "red-and-blue",
+  "youtubeId": "HmNWo3zvero",
+  "platform": "YouTube Shorts",
+  "category": { "en": "AI Commercial", "ar": "إعلان بالذكاء الاصطناعي" },
+  "title": { "en": "Red & Blue — Biscuit Commercial", "ar": "إعلان بسكويت رد أند بلو" },
+  "poster": "https://i.ytimg.com/vi/HmNWo3zvero/oardefault.jpg",
+  "posterFallback": "https://i.ytimg.com/vi/HmNWo3zvero/hqdefault.jpg",
+  "sources": null
     }
   ]
 }
