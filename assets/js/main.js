@@ -291,12 +291,17 @@
   let tileObserver;
 
   const ICON_SHORTS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 9.6l-2-1.2 2.1-1.2a3.4 3.4 0 0 0-3.4-5.9l-8 4.6a3.4 3.4 0 0 0 0 5.9l2 1.2-2.1 1.2a3.4 3.4 0 0 0 3.4 5.9l8-4.6a3.4 3.4 0 0 0 0-5.9zM10 15V9l5 3z"/></svg>';
+  const ICON_FRAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.6"/></svg>';
   const ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const L = v => (v && typeof v === 'object') ? (v[lang] || v.en || '') : (v || '');
   const pad2 = n => String(n).padStart(2, '0');
   const hasSources = v => v.sources && (v.sources.webm || v.sources.mp4);
+  const isLand = v => v.orientation === 'landscape';
+  const chipMarkup = v => hasSources(v)
+    ? `${ICON_FRAME}<span>${esc([isLand(v) ? '16:9' : '9:16', v.duration].filter(Boolean).join(' · '))}</span>`
+    : `${ICON_SHORTS}<span>${esc(v.platform || 'Video')}</span>`;
 
   function mediaMarkup(v) {
     if (hasSources(v)) {
@@ -315,13 +320,13 @@
     tileObserver?.disconnect();
     visibleTiles.clear();
     grid.innerHTML = videos.map((v, i) => `
-      <li class="reveal${i === 0 ? ' is-featured' : ''}" style="--d:${((i % 4) * 0.06).toFixed(2)}s">
+      <li class="reveal ${isLand(v) ? 'is-land' : 'is-port'}${i === 0 && isLand(v) ? ' is-featured' : ''}" style="--d:${((i % 3) * 0.06).toFixed(2)}s">
         <button class="tile" type="button" data-index="${i}"${window.PORTFOLIO_LINK_ONLY ? ' aria-haspopup="dialog"' : ''}
           aria-label="${esc(`${t('play')}: ${L(v.title)} (${L(v.category)})`)}">
           <span class="tile__media">${mediaMarkup(v)}</span>
           <span class="tile__shade"></span>
           <span class="tile__top">
-            <span class="chip">${ICON_SHORTS}<span>${esc(v.platform || 'Video')}</span></span>
+            <span class="chip">${chipMarkup(v)}</span>
             <span class="tile__index">${esc(t('no'))} ${pad2(i + 1)}</span>
           </span>
           <span class="tile__bottom">
@@ -359,20 +364,28 @@
     $$('.tile', grid).forEach(tile => tileObserver.observe(tile));
   }
 
-  // If the last row is short, widen the final tile so the grid ends flush.
+  // If a group's last row is short, widen its final tile so the grid ends flush.
+  // 16:9 videos come first (the first one full width), then 9:16 videos.
   function fillLastRow() {
     if (!grid) return;
-    const items = $$(':scope > li', grid);
-    if (!items.length) return;
-    const cols = parseInt(getComputedStyle(grid).getPropertyValue('--cols'), 10) || 2;
-    items.forEach(li => { li.classList.remove('is-wide'); li.style.removeProperty('--span'); });
-    const featuredCells = cols >= 2 ? 4 : 1;
-    const cells = featuredCells + (items.length - 1);
-    const remainder = cells % cols;
-    if (remainder && items.length > 1) {
-      const last = items[items.length - 1];
-      last.classList.add('is-wide');
-      last.style.setProperty('--span', String(cols - remainder + 1));
+    const cs = getComputedStyle(grid);
+    const num = name => parseInt(cs.getPropertyValue(name), 10) || 1;
+    const cols = num('--cols');
+    $$(':scope > li', grid).forEach(li => { li.style.removeProperty('grid-column'); li.style.removeProperty('aspect-ratio'); });
+
+    const lands = $$(':scope > li.is-land', grid);
+    const landPerRow = num('--land-per-row');
+    const landRest = lands.length - (lands[0]?.classList.contains('is-featured') ? 1 : 0);
+    if (landPerRow > 1 && landRest % landPerRow) lands[lands.length - 1].style.gridColumn = '1 / -1';
+
+    const ports = $$(':scope > li.is-port', grid);
+    const portPerRow = num('--port-per-row');
+    const rem = ports.length % portPerRow;
+    if (rem && ports.length > 1) {
+      const k = portPerRow - rem + 1;              // how many tile widths the last one takes
+      const last = ports[ports.length - 1];
+      last.style.gridColumn = `span ${k * (cols / portPerRow)}`;
+      last.style.aspectRatio = `${k * 9} / 16`;    // keeps the same height as its row
     }
   }
   let fillRaf = 0;
@@ -407,6 +420,7 @@
       .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(data => {
         videos = Array.isArray(data) ? data : (data.videos || []);
+        videos = [...videos.filter(isLand), ...videos.filter(v => !isLand(v))];
         renderWork();
         buildReel();
       })

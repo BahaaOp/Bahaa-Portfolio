@@ -483,16 +483,28 @@ h1 em, h2 em, .about__statement em, .contact__title em {
 /* ==========================================================================
    WORK
    ========================================================================== */
+/* Each tile keeps its video's real shape: 16:9 films first (the first one
+   full width), then 9:16 verticals. Phone: 1 film / 2 verticals per row.
+   Tablet: 1 film / 3 verticals. Desktop: 2 films / 3 verticals. */
 .work-grid {
   --cols: 2; --gap: 12px;
-  container-type: inline-size;
+  --land-per-row: 1; --port-per-row: 2;
   display: grid; gap: var(--gap);
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
-  grid-auto-rows: calc((100cqi - (var(--cols) - 1) * var(--gap)) / var(--cols) * 16 / 9);
-  grid-auto-flow: dense;
+  align-items: start;
 }
-@media (min-width: 700px) { .work-grid { --cols: 3; --gap: 16px; } }
-@media (min-width: 1080px) { .work-grid { --cols: 4; --gap: 18px; } }
+.work-grid > li.is-land { grid-column: 1 / -1; aspect-ratio: 16 / 9; }
+.work-grid > li.is-port { grid-column: span 1; aspect-ratio: 9 / 16; }
+@media (min-width: 700px) {
+  .work-grid { --cols: 6; --gap: 16px; --port-per-row: 3; }
+  .work-grid > li.is-port { grid-column: span 2; }
+}
+@media (min-width: 1080px) {
+  .work-grid { --cols: 12; --gap: 18px; --land-per-row: 2; }
+  .work-grid > li.is-land { grid-column: span 6; }
+  .work-grid > li.is-land.is-featured { grid-column: 1 / -1; }
+  .work-grid > li.is-port { grid-column: span 4; }
+}
 
 .work-grid > li { position: relative; min-inline-size: 0; }
 .work-grid > li.is-playing .tile { visibility: hidden; }
@@ -506,8 +518,6 @@ h1 em, h2 em, .about__statement em, .contact__title em {
 .tile-player__close { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; z-index: 1; inline-size: 40px; block-size: 40px; background: rgba(5, 7, 15, .78); }
 .tile-player__close svg { width: 16px; height: 16px; }
 @keyframes playerIn { from { opacity: 0; transform: scale(.985); } to { opacity: 1; transform: none; } }
-.work-grid > li.is-featured { grid-column: span 2; grid-row: span 2; }
-.work-grid > li.is-wide { grid-column: span var(--span, 2); }
 
 .tile {
   position: relative; display: block; inline-size: 100%; block-size: 100%; text-align: start;
@@ -555,6 +565,7 @@ h1 em, h2 em, .about__statement em, .contact__title em {
 [dir="rtl"] .tile__play svg { transform: scaleX(-1); margin-inline-start: 0; margin-inline-end: 2px; }
 .tile:hover .tile__play, .tile:focus-visible .tile__play { background: var(--grad-btn); border-color: transparent; color: var(--on-accent); transform: scale(1.06); }
 
+.is-land:not(.is-featured) .tile__title { font-size: clamp(1.05rem, 1.6vw, 1.35rem); }
 .is-featured .tile__top { inset-block-start: 22px; inset-inline: 22px; }
 .is-featured .tile__bottom { inset-block-end: 24px; inset-inline: 24px; }
 .is-featured .tile__title { font-size: clamp(1.4rem, 3vw, 2.4rem); line-height: 1; letter-spacing: -0.035em; -webkit-line-clamp: 2; max-inline-size: 16ch; }
@@ -566,11 +577,13 @@ h1 em, h2 em, .about__statement em, .contact__title em {
 @media (max-width: 699px) {
   .tile__top { inset-block-start: 10px; inset-inline: 10px; }
   .tile__bottom { inset-block-end: 12px; inset-inline: 12px; }
-  .work-grid > li:not(.is-featured) .chip { padding: 5px 8px; font-size: .52rem; }
-  .work-grid > li:not(.is-featured) .chip span { display: none; }
-  .work-grid > li:not(.is-featured) .tile__title { font-size: .88rem; }
-  .work-grid > li:not(.is-featured) .tile__play { inline-size: 38px; block-size: 38px; }
-  .work-grid > li:not(.is-featured) .tile__cat { font-size: .55rem; letter-spacing: .1em; }
+  .work-grid > li.is-port .chip { padding: 5px 8px; font-size: .52rem; }
+  .work-grid > li.is-port .chip span { display: none; }
+  .work-grid > li.is-port .tile__title { font-size: .88rem; }
+  .work-grid > li.is-port .tile__play { inline-size: 38px; block-size: 38px; }
+  .work-grid > li.is-port .tile__cat { font-size: .55rem; letter-spacing: .1em; }
+  .is-featured .tile__title { font-size: 1.25rem; }
+  .is-featured .tile__play { inline-size: 48px; block-size: 48px; }
 }
 
 .work-grid.is-loading::before { content: ""; grid-column: 1 / -1; block-size: 200px; border-radius: var(--radius); background: linear-gradient(90deg, var(--surface), var(--raised), var(--surface)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
